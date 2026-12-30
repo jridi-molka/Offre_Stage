@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Offres de stage{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <nav>
+    <a href="/">Accueil</a>
+    {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+  </nav>
+  <main>
+    {% for message in messages %}
+      <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}<h1>Bienvenue sur stage_site</h1>{% endblock %}
+  </main>
+</body>
+</html>

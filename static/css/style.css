@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+nav { background: #1f3a5f; padding: 12px 24px; }
+nav a { color: white; margin-right: 16px; text-decoration: none; }
+main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.message { background: #e7f0ff; padding: 10px; border-radius: 6px; }
+.message.error { background: #fde8e8; }
+.pagination { display: flex; gap: 12px; margin-top: 16px; }
