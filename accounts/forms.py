@@ -22,7 +22,7 @@ class SignupForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.error_messages['required'] = 'N’oubliez pas ce champ.'
-        self.fields['username'].help_text = 'Sans espace. Exemple : jridi_molka'
+        self.fields['username'].help_text = 'Sans espace. Exemple : test_test'
         self.fields['username'].error_messages.update({
             'invalid': 'Pas d’espace ici. Essayez par exemple jridi_molka.',
             'unique': 'Ce nom est déjà pris.',
