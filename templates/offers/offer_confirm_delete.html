@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Supprimer une offre · StageLink{% endblock %}
+{% block content %}
+<h1>Supprimer cette offre ?</h1>
+<p>La suppression de « {{ object.title }} » et de ses candidatures est définitive.</p>
+<form method="post" class="row">
+  {% csrf_token %}
+  <a href="{% url 'offers:company_dashboard' %}">Annuler</a>
+  <button class="delete-offer" type="submit">Confirmer la suppression</button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Gestion des offres · StageLink{% endblock %}
+{% block content %}
+<h1>{% block heading %}{% if object %}Modifier l’offre{% else %}Nouvelle offre{% endif %}{% endblock %}</h1>
+<form method="post" class="card company-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="field">
+      {{ field.label_tag }}
+      {{ field }}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
+  <button type="submit">Enregistrer</button>
+</form>
+<p><a href="{% if user.company %}{% url 'offers:company_dashboard' %}{% else %}{% url 'home' %}{% endif %}">Annuler</a></p>
+{% endblock %}

@@ -13,6 +13,9 @@
   <nav>
     <a class="brand" href="/">StageLink</a>
     {% if user.is_authenticated %}
+      {% if user.role == "company" %}
+        <a href="{% url 'offers:company_dashboard' %}">Mes offres</a>
+      {% endif %}
       <span>{{ user.username }} ({{ user.get_role_display }})</span>
       {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
       <form method="post" action="{% url 'accounts:logout' %}">
