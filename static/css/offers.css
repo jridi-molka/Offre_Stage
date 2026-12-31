@@ -49,3 +49,15 @@
 .company-form #id_skills input { width: auto; }
 .company-form .errorlist { color: #9c2305; }
 main button.delete-offer { background: #a92618; }
+
+.company-offer .offer-counts {
+  margin: 18px 0;
+  padding: 16px;
+  background: #f3f5ff;
+  border-radius: 12px;
+}
+.offer-counts strong { margin-left: 6px; color: #2b45d4; }
+.latest-offers { margin-top: 48px; border-top: 2px solid #14213d; }
+.latest-offers .grid { align-items: stretch; }
+.latest-offers article { padding-left: 16px; border-left: 5px solid #ffc933; overflow-wrap: anywhere; }
+.latest-offers h3 { margin: 8px 0; }

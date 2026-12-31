@@ -1,4 +1,4 @@
-{% load static %}
+{% load static offer_tags %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -47,6 +47,9 @@
       </div>
     </div>
     {% endblock %}
+    {% if user.role != "company" and not request.GET %}
+      {% latest_offers %}
+    {% endif %}
   </main>
 </body>
 </html>

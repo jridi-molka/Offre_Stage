@@ -16,6 +16,12 @@
       <span class="chip">{% if offer.status == "PB" and not offer.is_open %}Expirée{% else %}{{ offer.get_status_display }}{% endif %}</span>
     </div>
     <p>{{ offer.city }} · {{ offer.get_type_display }} · Date limite le {{ offer.deadline|date:"d/m/Y" }}</p>
+    <div class="row offer-counts">
+      <span>Candidatures reçues <strong>{{ offer.total_applications }}</strong></span>
+      <span>En attente <strong>{{ offer.pending_applications }}</strong></span>
+      {% url 'applications:offer_applications' offer.pk as applications_url %}
+      {% if applications_url %}<a href="{{ applications_url }}">Voir les candidatures</a>{% endif %}
+    </div>
     <div class="row">
       <a href="{% url 'offers:offer_update' offer.pk %}">Modifier</a>
       <a href="{% url 'offers:offer_delete' offer.pk %}">Supprimer</a>

@@ -1,9 +1,13 @@
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+
+from applications.models import Application
 
 from .models import Company, Offer, Skill
 
@@ -129,3 +133,51 @@ class CompanyTests(TestCase):
         self.client.logout()
         self.assertRedirects(self.client.get(self.create),
                              reverse("accounts:login") + "?next=" + self.create)
+
+
+class DashboardTests(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=StringIO())
+        self.owner = get_user_model().objects.get(username="demo_atlas")
+
+    def test_seed_twice(self):
+        call_command("seed_demo", stdout=StringIO())
+        self.assertEqual(get_user_model().objects.filter(role="student").count(), 3)
+        self.assertEqual(Company.objects.count(), 2)
+        self.assertEqual(Skill.objects.count(), 6)
+        self.assertEqual(Offer.objects.count(), 10)
+        self.assertEqual(Offer.open_offers.count(), 7)
+        self.assertFalse(self.owner.has_usable_password())
+
+    def test_latest_offers(self):
+        response = self.client.get(reverse("accounts:login"))
+        latest = list(Offer.open_offers.order_by("-created", "-pk"))
+        self.assertContains(response, "Dernières offres ouvertes")
+        for offer in latest[:3]:
+            self.assertContains(response, offer.title)
+        self.assertNotContains(response, latest[3].title)
+        for hidden in Offer.objects.exclude(pk__in=Offer.open_offers.values("pk")):
+            self.assertNotContains(response, hidden.title)
+
+    def test_dashboard_counts_by_offer(self):
+        offer = self.owner.company.offers.first()
+        students = get_user_model().objects.filter(role="student")
+        for student in students:
+            Application.objects.create(student=student, offer=offer, cv="test.pdf")
+        self.client.force_login(self.owner)
+        url = reverse("offers:company_dashboard")
+        response = self.client.get(url)
+        self.assertContains(response, "En attente <strong>3</strong>")
+        Application.objects.filter(student=students.first()).update(
+            status=Application.Status.INTERVIEW
+        )
+        response = self.client.get(url)
+        counts = {
+            row.pk: (row.total_applications, row.pending_applications)
+            for row in response.context["offers"]
+        }
+        self.assertEqual(counts.pop(offer.pk), (3, 2))
+        self.assertEqual(len(counts), 4)
+        self.assertEqual(set(counts.values()), {(0, 0)})
+        self.assertContains(response, "Candidatures reçues <strong>3</strong>")
+        self.assertContains(response, "En attente <strong>2</strong>")

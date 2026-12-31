@@ -1,13 +1,14 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from accounts.mixins import CompanyRequiredMixin
 
-from .forms import CompanyForm, OfferForm
+from applications.models import Application
 
+from .forms import CompanyForm, OfferForm
 from .models import Company, Offer, Skill
 
 
@@ -90,6 +91,14 @@ class CompanyOffersMixin(CompanyRequiredMixin):
 class CompanyDashboardView(CompanyOffersMixin, ListView):
     template_name = "offers/company_dashboard.html"
     context_object_name = "offers"
+
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            total_applications=Count("applications"),
+            pending_applications=Count(
+                "applications", filter=Q(applications__status=Application.Status.PENDING)
+            ),
+        )
 
 
 class OfferEditorMixin(CompanyOffersMixin):
