@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="grid">
+  <div>
+    <h1>Bon retour parmi nous</h1>
+    <p>Connectez-vous pour continuer.</p>
+  </div>
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    {% include 'form_fields.html' %}
+    <button type="submit">Se connecter</button>
+    <p>Nouveau ici ? <a href="{% url 'accounts:signup' %}">Créer un compte</a></p>
+  </form>
+</div>
+{% endblock %}

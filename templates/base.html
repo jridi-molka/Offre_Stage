@@ -4,19 +4,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Offres de stage{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <title>{% block title %}StageLink{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
 </head>
 <body>
   <nav>
-    <a href="/">Accueil</a>
-    {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    <a class="brand" href="/">StageLink</a>
+    {% if user.is_authenticated %}
+      <span>{{ user.username }} ({{ user.get_role_display }})</span>
+      {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}<button type="submit">Déconnexion</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Connexion</a>
+      <a href="{% url 'accounts:signup' %}">Inscription</a>
+    {% endif %}
   </nav>
   <main>
     {% for message in messages %}
       <p class="message {{ message.tags }}">{{ message }}</p>
     {% endfor %}
-    {% block content %}<h1>Bienvenue sur stage_site</h1>{% endblock %}
+    {% block content %}
+    <div class="grid">
+      <div>
+        <h1>Votre premier stage commence par un clic</h1>
+        <p>Trouvez une offre, envoyez votre CV et suivez la réponse au même endroit.</p>
+        {% if not user.is_authenticated %}
+          <a class="btn" href="{% url 'accounts:signup' %}">Commencer</a>
+        {% endif %}
+      </div>
+      <div class="card yellow">
+        <h2>Comment ça marche</h2>
+        <p><b>1.</b> Créez votre compte</p>
+        <p><b>2.</b> Postulez avec votre CV en PDF</p>
+        <p><b>3.</b> Suivez la réponse de l’entreprise</p>
+      </div>
+    </div>
+    {% endblock %}
   </main>
 </body>
 </html>
