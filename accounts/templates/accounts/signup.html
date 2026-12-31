@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<div class="grid">
+  <div>
+    <h1>Ravi de vous rencontrer</h1>
+    <p>Une minute suffit pour créer votre compte.</p>
+  </div>
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    {% include 'form_fields.html' %}
+    <button type="submit">Créer mon compte</button>
+  </form>
+</div>
+{% endblock %}
