@@ -11,6 +11,10 @@ from offers.models import Offer
 from .forms import ApplicationForm
 from .models import Application
 
+from django.views.decorators.http import require_POST
+from accounts.mixins import CompanyRequiredMixin
+
+
 
 @login_required
 def apply(request, offer_id):
@@ -55,3 +59,42 @@ def download_cv(request, pk):
         raise PermissionDenied
     return FileResponse(application.cv.open('rb'), as_attachment=True,
                         filename=f'cv_{application.pk}.pdf')
+
+
+
+
+class OfferApplicationsView(CompanyRequiredMixin, ListView):
+    template_name = 'applications/offer_applications.html'
+    context_object_name = 'applications'
+    paginate_by = 10
+
+    def get_queryset(self):
+        # 404 si l'offre appartient à une autre entreprise
+        self.offer = get_object_or_404(
+            Offer, pk=self.kwargs['offer_id'], company__user=self.request.user)
+        queryset = self.offer.applications.select_related('student')
+        status = self.request.GET.get('status')
+        if status in Application.Status.values:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['offer'] = self.offer
+        context['statuses'] = Application.Status.choices
+        return context
+
+
+@login_required
+@require_POST
+def update_status(request, pk):
+    application = get_object_or_404(
+        Application, pk=pk, offer__company__user=request.user)
+    status = request.POST.get('status')
+    if status in Application.Status.values:
+        application.status = status
+        application.save()
+        messages.success(request, 'Statut mis à jour.')
+    else:
+        messages.error(request, 'Ce statut n’existe pas.')
+    return redirect('applications:offer_applications', offer_id=application.offer_id)

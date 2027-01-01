@@ -8,8 +8,11 @@ from .forms import LoginForm, SignupForm
 
 
 def redirect_by_role(user):
-    # à changer quand les pages de A existeront
-    return redirect('/')
+    if user.role == 'company':
+        if hasattr(user, 'company'):
+            return redirect('offers:company_dashboard')
+        return redirect('offers:company_profile')
+    return redirect('offers:offer_list')
 
 
 def signup(request):
