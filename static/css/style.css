@@ -108,3 +108,17 @@ main button.delete-offer { background: #a92618; }
 .chip.AC { background: #b8f0d4; }
 .chip.RE { background: #ffd0c4; }
 .chip.done { background: #b8f0d4; }
+.applicants { max-width: 760px; margin: auto; }
+.applicants h1 { font-size: 36px; }
+.applicants nav.filters { background: none; padding: 0; gap: 8px; margin-bottom: 24px; }
+.filters a { padding: 8px 16px; border-radius: 99px; background: white; }
+.filters a.active { background: #14213d; color: white; }
+.candidate { margin-bottom: 24px; }
+.candidate header, .candidate footer, .candidate form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.candidate header .chip { margin-left: auto; }
+.candidate h2 { margin: 0; }
+.avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #ffc933; font-weight: 700; font-size: 22px; }
+.candidate blockquote { margin: 20px 0; padding: 14px 18px; background: #f3f5ff; border-radius: 12px; }
+.candidate footer { justify-content: space-between; border-top: 1px solid #dde1f5; padding-top: 16px; margin-top: 16px; }
+.candidate select { padding: 10px; border: 2px solid #c5cbe8; border-radius: 10px; font: inherit; }
+.candidate form button { width: auto; padding: 11px 20px; }
