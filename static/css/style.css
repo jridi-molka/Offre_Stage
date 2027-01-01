@@ -33,3 +33,4 @@ nav button { background: #e4e8ff; border: 0; border-radius: 10px; padding: 8px 1
 .message.success { background: #b8f0d4; }
 .message.error { background: #ffe9e4; }
 textarea { width: 100%; padding: 12px; border: 2px solid #c5cbe8; border-radius: 10px; font: inherit; }
+.offer-detail .btn { margin-top: 24px; }
