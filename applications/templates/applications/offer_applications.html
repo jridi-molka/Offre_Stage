@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Candidatures : {{ offer.title }}</h1>
+<p>
+  <a href="?">Toutes</a>
+  {% for value, label in statuses %} · <a href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</p>
+{% for a in applications %}
+  <div class="card row">
+    <div><h2>{{ a.student.username }}</h2>{{ a.student.email }}<p>{{ a.message }}</p></div>
+    <span class="chip {{ a.status }}">{{ a.get_status_display }}</span>
+    <a href="{% url 'applications:download_cv' a.pk %}">Télécharger le CV</a>
+    <form method="post" action="{% url 'applications:update_status' a.pk %}">
+      {% csrf_token %}
+      <select name="status" aria-label="Statut">
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if value == a.status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Enregistrer</button>
+    </form>
+  </div>
+{% empty %}
+  <p>Aucune candidature.</p>
+{% endfor %}
+{% include 'pagination.html' %}
+{% endblock %}

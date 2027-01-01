@@ -4,7 +4,7 @@
 {% for a in applications %}
   <div class="card row">
     <div><h2>{{ a.offer.title }}</h2>{{ a.offer.company.name }}, le {{ a.created|date:"d F Y" }}</div>
-    <span class="chip">{{ a.get_status_display }}</span>
+    <span class="chip {{ a.status }}">{{ a.get_status_display }}</span>
     <a href="{% url 'applications:download_cv' a.pk %}">Mon CV</a>
   </div>
 {% empty %}
