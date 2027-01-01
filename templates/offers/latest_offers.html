@@ -1,0 +1,14 @@
+{% if latest %}
+<section class="latest-offers" aria-labelledby="latest-heading">
+  <h2 id="latest-heading">Dernières offres ouvertes</h2>
+  <div class="grid">
+    {% for item in latest %}
+      <article>
+        <small>{{ item.company.name }} · {{ item.city }}</small>
+        <h3><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+        <span>{{ item.get_type_display }} · {{ item.duration_months }} mois</span>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -18,5 +18,12 @@
     <h2>À propos de {{ offer.company.name }}</h2>
     {{ offer.company.description|linebreaks }}
   {% endif %}
+    {% if user.is_authenticated and user.role == "student" %}
+    <p>
+      <a class="btn" href="{% url 'applications:apply' offer.pk %}">
+        Postuler
+      </a>
+    </p>
+  {% endif %}
 </article>
 {% endblock %}
