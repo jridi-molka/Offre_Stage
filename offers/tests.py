@@ -64,3 +64,68 @@ class PublicOfferTests(TestCase):
         second = self.client.get("/", {**params, "page": 2})
         self.assertEqual(len(second.context["offers"]), 1)
         self.assertNotIn(second.context["offers"][0], first.context["offers"])
+
+
+class CompanyTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="owner", email="owner@example.com", role="company"
+        )
+        self.client.force_login(self.user)
+        self.dashboard = reverse("offers:company_dashboard")
+        self.profile = reverse("offers:company_profile")
+        self.create = reverse("offers:offer_create")
+        self.data = dict(title="Stage web", city="Tunis", description="Django",
+                         deadline=timezone.localdate(), duration_months=4,
+                         type="PF", status="DF")
+
+    def test_profile_required_and_editable(self):
+        self.assertRedirects(self.client.get(self.create), self.profile)
+        self.assertRedirects(self.client.get(self.dashboard), self.profile)
+        for name in ["Studio", "Studio Plus"]:
+            response = self.client.post(self.profile, {"name": name, "city": "Tunis"})
+            self.assertRedirects(response, self.dashboard)
+            self.assertEqual(Company.objects.get(user=self.user).name, name)
+
+    def test_crud_and_deadline(self):
+        company = Company.objects.create(user=self.user, name="Studio", city="Tunis")
+        self.assertEqual(self.client.get(self.create).status_code, 200)
+        invalid = dict(self.data, deadline=timezone.localdate() - timedelta(days=1))
+        self.assertContains(self.client.post(self.create, invalid), "déjà passée")
+        self.assertFalse(Offer.objects.exists())
+        self.assertRedirects(self.client.post(self.create, self.data), self.dashboard)
+        offer = Offer.objects.get(company=company)
+        self.assertContains(self.client.get(self.dashboard), offer.title)
+        edit = reverse("offers:offer_update", args=[offer.pk])
+        delete = reverse("offers:offer_delete", args=[offer.pk])
+        self.assertContains(self.client.get(edit), offer.title)
+        self.assertRedirects(self.client.post(edit, dict(self.data, title="Stage IA")),
+                             self.dashboard)
+        self.assertContains(self.client.get(delete), "Stage IA")
+        self.assertRedirects(self.client.post(delete), self.dashboard)
+        self.assertFalse(Offer.objects.exists())
+
+    def test_other_company_cannot_manage_offer(self):
+        other = get_user_model().objects.create_user(
+            username="other", email="other@example.com", role="company"
+        )
+        foreign = Company.objects.create(user=other, name="B", city="Sfax")
+        own = Company.objects.create(user=self.user, name="A", city="Tunis")
+        offer = Offer.objects.create(company=foreign, **self.data)
+        self.assertNotContains(self.client.get(self.dashboard), offer.title)
+        for action in ["offer_update", "offer_delete"]:
+            url = reverse("offers:" + action, args=[offer.pk])
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(self.client.post(url, self.data).status_code, 404)
+        self.client.post(self.create, dict(self.data, company=foreign.pk))
+        self.assertEqual(Offer.objects.get(company=own).title, self.data["title"])
+        self.assertTrue(Offer.objects.filter(pk=offer.pk, company=foreign).exists())
+
+    def test_student_and_guest(self):
+        self.user.role = "student"
+        self.user.save()
+        self.assertEqual(self.client.post(self.create, self.data).status_code, 403)
+        self.assertEqual(self.client.get(self.profile).status_code, 403)
+        self.client.logout()
+        self.assertRedirects(self.client.get(self.create),
+                             reverse("accounts:login") + "?next=" + self.create)

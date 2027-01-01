@@ -34,3 +34,18 @@
 @media (max-width: 540px) {
   .offer-search label, .offer-search button { flex-basis: 100%; }
 }
+
+.company-offer { margin-bottom: 24px; overflow-wrap: anywhere; }
+.company-offer .row, .company-offer h3 { margin: 0; }
+.company-form { max-width: 760px; }
+.company-form textarea, .company-form select {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 2px solid #14213d;
+  border-radius: 10px;
+}
+.company-form #id_skills { display: flex; flex-wrap: wrap; gap: 12px; }
+.company-form #id_skills input { width: auto; }
+.company-form .errorlist { color: #9c2305; }
+main button.delete-offer { background: #a92618; }

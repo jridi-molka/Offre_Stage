@@ -1,7 +1,14 @@
+from django.contrib import messages
 from django.db.models import Q
-from django.views.generic import DetailView, ListView
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .models import Offer, Skill
+from accounts.mixins import CompanyRequiredMixin
+
+from .forms import CompanyForm, OfferForm
+
+from .models import Company, Offer, Skill
 
 
 def public_offers():
@@ -51,3 +58,61 @@ class OfferDetailView(DetailView):
 
     def get_queryset(self):
         return public_offers()
+
+
+class CompanyProfileView(CompanyRequiredMixin, UpdateView):
+    form_class = CompanyForm
+    template_name = "offers/company_profile.html"
+    success_url = reverse_lazy("offers:company_dashboard")
+
+    def get_object(self, queryset=None):
+        return Company.objects.filter(user=self.request.user).first()
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, "Profil enregistré.")
+        return response
+
+
+class CompanyOffersMixin(CompanyRequiredMixin):
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.role == "company":
+            if not hasattr(request.user, "company"):
+                messages.info(request, "Complétez votre profil pour gérer vos offres.")
+                return redirect("offers:company_profile")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return Offer.objects.filter(company=self.request.user.company)
+
+
+class CompanyDashboardView(CompanyOffersMixin, ListView):
+    template_name = "offers/company_dashboard.html"
+    context_object_name = "offers"
+
+
+class OfferEditorMixin(CompanyOffersMixin):
+    form_class = OfferForm
+    template_name = "offers/offer_form.html"
+    success_url = reverse_lazy("offers:company_dashboard")
+
+    def form_valid(self, form):
+        form.instance.company = self.request.user.company
+        response = super().form_valid(form)
+        messages.success(self.request, "Offre enregistrée.")
+        return response
+
+
+class OfferCreateView(OfferEditorMixin, CreateView):
+    pass
+
+
+class OfferUpdateView(OfferEditorMixin, UpdateView):
+    pass
+
+
+class OfferDeleteView(CompanyOffersMixin, DeleteView):
+    template_name = "offers/offer_confirm_delete.html"
+    success_url = reverse_lazy("offers:company_dashboard")
+    http_method_names = ["get", "post", "head", "options"]
