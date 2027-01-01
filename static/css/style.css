@@ -122,3 +122,36 @@ main button.delete-offer { background: #a92618; }
 .candidate footer { justify-content: space-between; border-top: 1px solid #dde1f5; padding-top: 16px; margin-top: 16px; }
 .candidate select { padding: 10px; border: 2px solid #c5cbe8; border-radius: 10px; font: inherit; }
 .candidate form button { width: auto; padding: 11px 20px; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { width: 100%; flex: 1 0 auto; }
+
+body > nav { background: #14213d; position: sticky; top: 0; z-index: 10; padding: 14px 6%; }
+body > nav a, body > nav span { color: white; }
+body > nav a:not(.brand) { padding: 8px 14px; border-radius: 99px; }
+body > nav a:not(.brand):hover { background: #2b45d4; }
+body > nav .brand { color: #ffc933; }
+
+.btn, main button, body > nav button { border-radius: 99px; font-weight: 700; transition: transform .15s, box-shadow .15s; }
+.btn:hover, main button:hover, body > nav button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(20,33,61,.25); }
+body > nav button { background: #ffc933; color: #14213d; }
+a:focus-visible, button:focus-visible { outline: 3px solid #ffc933; outline-offset: 2px; }
+
+.pagination { justify-content: center; align-items: center; }
+.pagination a { padding: 8px 16px; background: white; border-radius: 99px; }
+
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 24px 6%; margin-top: 48px; background: #14213d; color: white; }
+.site-footer a, .site-footer strong { color: #ffc933; }
+main a:not(.btn):not(h2 a):not(h3 a):not(header a):not(.filters a):not(.pagination a) {
+  display: inline-block; padding: 8px 18px; margin: 4px 0;
+  border: 2px solid #14213d; border-radius: 99px;
+  background: white; color: #14213d; font-weight: 700; text-decoration: none;
+  transition: transform .15s, background .15s;
+}
+main a:not(.btn):not(h2 a):not(h3 a):not(header a):not(.filters a):not(.pagination a):hover {
+  background: #14213d; color: white; transform: translateY(-2px);
+}
+.offer-detail .card .btn {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+}
