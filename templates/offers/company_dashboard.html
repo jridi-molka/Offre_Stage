@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Mes offres · StageLink{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ user.company.name }}</h1>
+  <a href="{% url 'offers:company_profile' %}">Modifier mon profil</a>
+</div>
+<div class="row">
+  <h2>Mes offres</h2>
+  <a class="btn" href="{% url 'offers:offer_create' %}">Nouvelle offre</a>
+</div>
+{% for offer in offers %}
+  <article class="card company-offer">
+    <div class="row">
+      <h3>{% if offer.is_open %}<a href="{{ offer.get_absolute_url }}">{{ offer.title }}</a>{% else %}{{ offer.title }}{% endif %}</h3>
+      <span class="chip">{% if offer.status == "PB" and not offer.is_open %}Expirée{% else %}{{ offer.get_status_display }}{% endif %}</span>
+    </div>
+    <p>{{ offer.city }} · {{ offer.get_type_display }} · Date limite le {{ offer.deadline|date:"d/m/Y" }}</p>
+    <div class="row">
+      <a href="{% url 'offers:offer_update' offer.pk %}">Modifier</a>
+      <a href="{% url 'offers:offer_delete' offer.pk %}">Supprimer</a>
+    </div>
+  </article>
+{% empty %}
+  <p>Vous n’avez pas encore créé d’offre. Vous pouvez commencer par un brouillon.</p>
+{% endfor %}
+{% endblock %}

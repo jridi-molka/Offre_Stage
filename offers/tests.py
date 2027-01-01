@@ -1,3 +1,131 @@
-from django.test import TestCase
+from datetime import timedelta
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import Company, Offer, Skill
+
+
+class PublicOfferTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user = get_user_model().objects.create_user(
+            username="demo", email="demo@example.com", role="company"
+        )
+        cls.company = Company.objects.create(user=user, name="Studio", city="Tunis")
+        cls.skill = Skill.objects.create(name="Python")
+
+    def make_offer(self, title, status=Offer.Status.PUBLISHED, days=0):
+        offer = Offer.objects.create(
+            company=self.company, title=title, description="Analyse de ventes",
+            city="Tunis", deadline=timezone.localdate() + timedelta(days=days),
+            status=status,
+        )
+        offer.skills.add(self.skill)
+        return offer
+
+    def test_visibility_and_direct_access(self):
+        visible = self.make_offer("Stage Django")
+        hidden = [
+            self.make_offer("Brouillon privé", Offer.Status.DRAFT),
+            self.make_offer("Stage expiré", days=-1),
+            self.make_offer("Stage fermé", Offer.Status.CLOSED),
+        ]
+        for url in ["/", reverse("offers:offer_list")]:
+            response = self.client.get(url)
+            self.assertContains(response, visible.title)
+            for offer in hidden:
+                self.assertNotContains(response, offer.title)
+        self.assertContains(self.client.get(visible.get_absolute_url()), "Analyse de ventes")
+        for offer in hidden:
+            self.assertEqual(self.client.get(offer.get_absolute_url()).status_code, 404)
+
+    def test_search_and_filters(self):
+        offer = self.make_offer("Stage web")
+        for query in ["WEB", "ventes", "studio"]:
+            self.assertContains(self.client.get("/", {"q": query}), offer.title)
+        for key, value in [
+            ("q", "mobile"), ("city", "Sfax"), ("type", "SU"),
+            ("skill", "invalide"), ("skill", self.skill.pk + 1),
+        ]:
+            self.assertNotContains(self.client.get("/", {key: value}), offer.title)
+
+    def test_pagination_preserves_filters(self):
+        for number in range(7):
+            self.make_offer(f"Stage {number}")
+        params = {"q": "Stage", "city": "Tunis", "type": "PF", "skill": self.skill.pk}
+        first = self.client.get("/", params)
+        self.assertEqual(len(first.context["offers"]), 6)
+        self.assertContains(
+            first, f"?page=2&q=Stage&city=Tunis&type=PF&skill={self.skill.pk}"
+        )
+        second = self.client.get("/", {**params, "page": 2})
+        self.assertEqual(len(second.context["offers"]), 1)
+        self.assertNotIn(second.context["offers"][0], first.context["offers"])
+
+
+class CompanyTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="owner", email="owner@example.com", role="company"
+        )
+        self.client.force_login(self.user)
+        self.dashboard = reverse("offers:company_dashboard")
+        self.profile = reverse("offers:company_profile")
+        self.create = reverse("offers:offer_create")
+        self.data = dict(title="Stage web", city="Tunis", description="Django",
+                         deadline=timezone.localdate(), duration_months=4,
+                         type="PF", status="DF")
+
+    def test_profile_required_and_editable(self):
+        self.assertRedirects(self.client.get(self.create), self.profile)
+        self.assertRedirects(self.client.get(self.dashboard), self.profile)
+        for name in ["Studio", "Studio Plus"]:
+            response = self.client.post(self.profile, {"name": name, "city": "Tunis"})
+            self.assertRedirects(response, self.dashboard)
+            self.assertEqual(Company.objects.get(user=self.user).name, name)
+
+    def test_crud_and_deadline(self):
+        company = Company.objects.create(user=self.user, name="Studio", city="Tunis")
+        self.assertEqual(self.client.get(self.create).status_code, 200)
+        invalid = dict(self.data, deadline=timezone.localdate() - timedelta(days=1))
+        self.assertContains(self.client.post(self.create, invalid), "déjà passée")
+        self.assertFalse(Offer.objects.exists())
+        self.assertRedirects(self.client.post(self.create, self.data), self.dashboard)
+        offer = Offer.objects.get(company=company)
+        self.assertContains(self.client.get(self.dashboard), offer.title)
+        edit = reverse("offers:offer_update", args=[offer.pk])
+        delete = reverse("offers:offer_delete", args=[offer.pk])
+        self.assertContains(self.client.get(edit), offer.title)
+        self.assertRedirects(self.client.post(edit, dict(self.data, title="Stage IA")),
+                             self.dashboard)
+        self.assertContains(self.client.get(delete), "Stage IA")
+        self.assertRedirects(self.client.post(delete), self.dashboard)
+        self.assertFalse(Offer.objects.exists())
+
+    def test_other_company_cannot_manage_offer(self):
+        other = get_user_model().objects.create_user(
+            username="other", email="other@example.com", role="company"
+        )
+        foreign = Company.objects.create(user=other, name="B", city="Sfax")
+        own = Company.objects.create(user=self.user, name="A", city="Tunis")
+        offer = Offer.objects.create(company=foreign, **self.data)
+        self.assertNotContains(self.client.get(self.dashboard), offer.title)
+        for action in ["offer_update", "offer_delete"]:
+            url = reverse("offers:" + action, args=[offer.pk])
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(self.client.post(url, self.data).status_code, 404)
+        self.client.post(self.create, dict(self.data, company=foreign.pk))
+        self.assertEqual(Offer.objects.get(company=own).title, self.data["title"])
+        self.assertTrue(Offer.objects.filter(pk=offer.pk, company=foreign).exists())
+
+    def test_student_and_guest(self):
+        self.user.role = "student"
+        self.user.save()
+        self.assertEqual(self.client.post(self.create, self.data).status_code, 403)
+        self.assertEqual(self.client.get(self.profile).status_code, 403)
+        self.client.logout()
+        self.assertRedirects(self.client.get(self.create),
+                             reverse("accounts:login") + "?next=" + self.create)

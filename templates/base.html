@@ -7,11 +7,16 @@
   <title>{% block title %}StageLink{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+  <link rel='stylesheet' href='{% static 'css/offers.css' %}'>
 </head>
 <body>
   <nav>
     <a class="brand" href="/">StageLink</a>
     {% if user.is_authenticated %}
+      {% if user.role == "company" %}
+        <a href="{% url 'offers:company_dashboard' %}">Mes offres</a>
+      {% endif %}
       <span>{{ user.username }} ({{ user.get_role_display }})</span>
       {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
       {% if user.role == 'student' %}<a href="{% url 'applications:my_applications' %}">Mes candidatures</a>{% endif %}
