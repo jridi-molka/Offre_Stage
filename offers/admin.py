@@ -14,6 +14,7 @@ class CompanyAdmin(admin.ModelAdmin):
 class SkillAdmin(admin.ModelAdmin):
     list_display = ("name",)
     search_fields = ("name",)
+    list_filter = ("name",)
 
 
 @admin.register(Offer)
