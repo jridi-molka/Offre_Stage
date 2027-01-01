@@ -8,19 +8,15 @@
     <h2>{{ offer.company.name }} · {{ offer.city }}</h2>
     <p>{{ offer.get_type_display }} · {{ offer.duration_months }} mois · Date limite le {{ offer.deadline|date:"d/m/Y" }}</p>
     {% include "offers/skills.html" %}
+    {% if user.role == 'student' %}
+      <a class="btn" href="{% url 'applications:apply' offer.pk %}">Postuler</a>
+    {% endif %}
   </section>
   <h2>Le stage</h2>
   {{ offer.description|linebreaks }}
   {% if offer.company.description %}
     <h2>À propos de {{ offer.company.name }}</h2>
     {{ offer.company.description|linebreaks }}
-  {% endif %}
-    {% if user.is_authenticated and user.role == "student" %}
-    <p>
-      <a class="btn" href="{% url 'applications:apply' offer.pk %}">
-        Postuler
-      </a>
-    </p>
   {% endif %}
 </article>
 {% endblock %}

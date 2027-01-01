@@ -13,7 +13,7 @@ from applications.models import Application
 
 from .forms import CompanyForm, OfferForm
 from .models import Company, Offer, Skill
-
+from applications.models import Application
 
 def public_offers():
     return Offer.open_offers.select_related("company").prefetch_related("skills")
@@ -52,7 +52,14 @@ class OfferListView(ListView):
         )
         context["types"] = Offer.Type.choices
         context["skills"] = Skill.objects.all()
+        # ajouté : les offres où l'étudiant a déjà postulé
+        user = self.request.user
+        if user.is_authenticated and user.role == "student":
+            context["applied_ids"] = set(
+                Application.objects.filter(student=user).values_list("offer_id", flat=True)
+            )
         return context
+    
 
 
 class OfferDetailView(DetailView):

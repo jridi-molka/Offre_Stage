@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}StageLink{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
 </head>
 <body>
   <nav>
@@ -15,7 +15,7 @@
       {% if user.role == "company" %}
         <a href="{% url 'offers:company_dashboard' %}">Mes offres</a>
       {% endif %}
-      <span>{{ user.username }} ({{ user.get_role_display }})</span>
+      <span>{{ user.username }}</span>
       {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
       {% if user.role == 'student' %}<a href="{% url 'applications:my_applications' %}">Mes candidatures</a>{% endif %}
       <form method="post" action="{% url 'accounts:logout' %}">
@@ -51,5 +51,11 @@
       {% latest_offers %}
     {% endif %}
   </main>
+  <footer class="site-footer">
+    <strong>StageLink</strong>
+    <span>Le stage qui vous ressemble</span>
+    <a href="{% url 'offers:offer_list' %}">Voir les offres</a>
+    <span>© {% now "Y" %}</span>
+  </footer>
 </body>
 </html>
