@@ -1,7 +1,10 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.views.decorators.http import require_http_methods
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from accounts.mixins import CompanyRequiredMixin
@@ -60,20 +63,40 @@ class OfferDetailView(DetailView):
     def get_queryset(self):
         return public_offers()
 
+@login_required
+@require_http_methods(["GET", "POST"])
+def company_profile(request):
 
-class CompanyProfileView(CompanyRequiredMixin, UpdateView):
-    form_class = CompanyForm
-    template_name = "offers/company_profile.html"
-    success_url = reverse_lazy("offers:company_dashboard")
+    if request.user.role != "company":
+        raise PermissionDenied
 
-    def get_object(self, queryset=None):
-        return Company.objects.filter(user=self.request.user).first()
+    company = Company.objects.filter(
+        user=request.user
+    ).first()
 
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        response = super().form_valid(form)
-        messages.success(self.request, "Profil enregistré.")
-        return response
+    if request.method == "POST":
+        form = CompanyForm(
+            request.POST,
+            instance=company
+        )
+
+        if form.is_valid():
+            company = form.save(commit=False)
+            company.user = request.user
+            company.save()
+
+            messages.success(request, "Profil enregistré.")
+
+            return redirect("offers:company_dashboard")
+
+    else:
+        form = CompanyForm(instance=company)
+
+    return render(
+        request,
+        "offers/company_profile.html",
+        {"form": form}
+    )
 
 
 class CompanyOffersMixin(CompanyRequiredMixin):
@@ -91,14 +114,18 @@ class CompanyOffersMixin(CompanyRequiredMixin):
 class CompanyDashboardView(CompanyOffersMixin, ListView):
     template_name = "offers/company_dashboard.html"
     context_object_name = "offers"
+    paginate_by = 6
 
     def get_queryset(self):
         return super().get_queryset().annotate(
             total_applications=Count("applications"),
             pending_applications=Count(
-                "applications", filter=Q(applications__status=Application.Status.PENDING)
+                "applications",
+                filter=Q(
+                    applications__status=Application.Status.PENDING
+                )
             ),
-        )
+        ).order_by("-created", "-pk")
 
 
 class OfferEditorMixin(CompanyOffersMixin):
