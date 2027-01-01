@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Postuler : {{ offer.title }}</h1>
+<p>{{ offer.company.name }}, {{ offer.city }}</p>
+<form method="post" enctype="multipart/form-data" class="card" novalidate>
+  {% csrf_token %}
+  {% include 'form_fields.html' %}
+  <button type="submit">Envoyer ma candidature</button>
+</form>
+{% endblock %}
