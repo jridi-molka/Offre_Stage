@@ -155,3 +155,59 @@ main a:not(.btn):not(h2 a):not(h3 a):not(header a):not(.filters a):not(.paginati
   width: fit-content;
   margin-left: auto;
 }
+/* Connexion et inscription */
+body:has(input[type=password]) .latest-offers { display: none; }
+
+main .grid:has(input[type=password]) { align-items: stretch; }
+main .grid:has(input[type=password]) > div:first-child {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 48px; border-radius: 20px; color: white;
+  background: linear-gradient(145deg, #14213d, #2b45d4);
+}
+main .grid:has(input[type=password]) > div:first-child h1 { color: #ffc933; }
+
+form.card > p:last-child { text-align: center; }
+.message { border-left: 6px solid #2b45d4; font-weight: 700; }
+.message.success { border-color: #1b8a5a; }
+.message.error { border-color: #c92f0a; }
+
+/* ==========================================
+   AMÉLIORATIONS
+   ========================================== */
+html { scroll-behavior: smooth; }
+
+/* Cartes des offres */
+.offer-card { position: relative; transition: transform .15s, box-shadow .15s; }
+.offer-card:hover { transform: translateY(-4px); box-shadow: 8px 10px 0 #14213d; }
+
+/* Dernières offres */
+.latest-offers article { background: white; padding: 16px 18px; border-radius: 14px; transition: transform .15s; }
+.latest-offers article:hover { transform: translateY(-4px); }
+.latest-offers h3 a { text-decoration: none; }
+
+/* Pagination */
+.pagination a { text-decoration: none; font-weight: 700; border: 2px solid #14213d; }
+.pagination a:hover { background: #14213d; color: white; }
+
+/* Tableau de bord */
+.company-offer .offer-counts { display: flex; flex-wrap: wrap; gap: 32px; }
+.offer-counts strong { display: inline-block; font-size: 28px; vertical-align: middle; }
+
+/* Champs actifs */
+input:focus, select:focus, textarea:focus { outline: 3px solid #ffc933; outline-offset: 1px; }
+
+/* Téléphone */
+@media (max-width: 600px) {
+  body > nav { position: static; gap: 10px; padding: 12px 4%; }
+  body > nav .brand { width: 100%; }
+  main { padding: 24px 4%; }
+  .card { padding: 20px; box-shadow: 4px 4px 0 #14213d; }
+  main .grid:has(input[type=password]) > div:first-child { padding: 28px; }
+  .candidate header .chip { margin-left: 0; }
+}
+
+/* Moins d'animations si l'utilisateur le demande */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
