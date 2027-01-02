@@ -10,7 +10,12 @@ from django.db import models
 def validate_cv_size(file):
     if file.size > 2 * 1024 * 1024:
         raise ValidationError('Le CV ne doit pas dépasser 2 Mo.')
-
+    # un vrai PDF commence toujours par %PDF-
+    file.seek(0)
+    debut = file.read(5)
+    file.seek(0)
+    if debut != b'%PDF-':
+        raise ValidationError('Ce fichier n’est pas un vrai PDF.')
 
 class Application(models.Model):
     class Status(models.TextChoices):
